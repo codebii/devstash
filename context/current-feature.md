@@ -1,18 +1,37 @@
 # Current Feature
 
-<!-- Feature name and short description -->
+**Seed Data.** Rewrite the seed script (`prisma/seed.ts`) to fill the database with sample data for development and demos: a demo user, the system item types, and 5 collections of items.
 
 ## Status
 
-<!-- Not Started | In Progress | Completed -->
+Completed
 
 ## Goals
 
-<!-- Goals and requirements -->
+- **Demo user**
+  - Email `demo@devstash.io`, name `Demo User`
+  - Password `12345678`, hashed with `bcryptjs` (12 rounds)
+  - `isPro: false`, `emailVerified` set to the current date
+- **System item types:** the 7 types (snippet, prompt, command, note, file, image, link) with their Lucide icons and colours, all `isSystem: true`, using the existing `SYSTEM_ITEM_TYPES`
+- **Collections and items**, all owned by the demo user:
+
+| Collection | Description | Items |
+| --- | --- | --- |
+| React Patterns | Reusable React patterns and hooks | 3 TypeScript snippets: custom hooks (useDebounce, useLocalStorage, etc.), component patterns (context providers, compound components), utility functions |
+| AI Workflows | AI prompts and workflow automations | 3 prompts: code review, documentation generation, refactoring assistance |
+| DevOps | Infrastructure and deployment resources | 1 snippet (Docker, CI/CD config), 1 command (deployment scripts), 2 links (real documentation URLs) |
+| Terminal Commands | Useful shell commands for everyday development | 4 commands: Git operations, Docker commands, process management, package manager utilities |
+| Design Resources | UI/UX resources and references | 4 links (real URLs): CSS/Tailwind references, component libraries, design systems, icon libraries |
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/seed-spec.md`
+- Overwrite the current `prisma/seed.ts`, which only seeds the system item types. Keep that part's find-then-update/create logic, because Prisma's `upsert` can't match a unique key containing the `null` `userId` of system types.
+- The seed must be safe to rerun without creating duplicate users, collections or items.
+- `bcryptjs` isn't installed yet.
+- Text items use `contentType: "TEXT"` and store their body in `content`; links use `contentType: "URL"` and store the address in `url`.
+- Prisma 7 doesn't run the seed automatically after migrations: run `npx prisma db seed`, then `npm run db:test` to check the database still passes.
+- No schema change is needed, so no migration. Never use `db push`.
 
 ## History
 
