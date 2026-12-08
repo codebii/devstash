@@ -1,18 +1,25 @@
 # Current Feature
 
-<!-- Feature name and short description -->
+**Stats & Sidebar**: load the dashboard stats from the database instead of `src/lib/mock-data.ts`, and show the system item types and the user's real collections in the sidebar.
 
 ## Status
 
-<!-- Not Started | In Progress | Completed -->
+Completed
 
 ## Goals
 
-<!-- Goals and requirements -->
+- Display the stats from database data, keeping the current design and layout
+- Display the item types in the sidebar with their icons, linking to `/items/[typename]`
+- Add a "View all collections" link under the sidebar's collections list that goes to `/collections`
+- Keep the star icons for favorite collections; for recent collections, show a coloured circle based on the collection's most-used item type
+- Add the database functions to `src/lib/db/items.ts`, using `src/lib/db/collections.ts` as a reference
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/stats-sidebar-spec.md`
+- `src/lib/db/items.ts` already exists from v0.8 (`getPinnedItems`, `getRecentItems`, `getItemStats`), so the new functions go into that file.
+- The stats cards already load from the database (v0.7 / v0.8). Check that no stats still come from mock data.
+- The sidebar and user area are still on mock data.
 
 ## History
 
@@ -28,3 +35,4 @@
 | v0.6 | **Seed data** | Rewrote `prisma/seed.ts` to seed sample data from `seed-spec.md`: the 7 system item types, a demo user (`demo@devstash.io` / `12345678`, hashed with `bcryptjs` at 12 rounds, not Pro, email verified) and 5 collections with 18 items (React Patterns, AI Workflows, DevOps, Terminal Commands, Design Resources), with real URLs for links. Sample content lives in `prisma/seed-data.ts`. Reruns are safe: the demo user is upserted by email and their collections and items are replaced in one transaction, so anything added as the demo user is reset by the next seed. No tags, favourites or pins are seeded. `npm run db:test` now also checks the demo data against the seed data and prints each collection and item. |
 | v0.7 | **Dashboard collections** | The dashboard's "Recent collections" section and the Collections / Favorite collections stats now load from the database instead of mock data, keeping the existing design. `src/lib/db/collections.ts` has `getRecentCollections`, which uses 2 raw SQL queries through Prisma: one for the 6 most recently active collections (ordered by latest item update) with item counts, one for per-type counts across all of them. It also has `getCollectionStats`. Each card's border comes from its most-used item type (neutral when empty) and it shows an icon and count for every type it holds. Until auth exists, `getCurrentUserId` in `src/lib/db/users.ts` returns the demo user and defers to request time. The stats and collections stream in behind skeletons. Items, item stats and the sidebar are still on mock data. |
 | v0.8 | **Dashboard items** | The dashboard's pinned items, 10 most recently updated items and the Items / Favorite items stats now load from the database instead of mock data, keeping the existing design. `src/lib/db/items.ts` has `getPinnedItems`, `getRecentItems` and `getItemStats`, each fetching an item with its type name and tags in one Prisma query, mapped to `ItemSummary` in `src/types/items.ts`. Item cards take their icon and border colour from the item's type name. The pinned section is hidden when nothing is pinned, and recent items show "No items yet." when empty. The mock-based item helpers were removed from `src/lib/items.ts`, which now only holds formatting helpers. The sidebar and user area are still on mock data. |
+| v0.9 | **Stats & Sidebar** | The sidebar's item types and collections now load from the database instead of mock data. `getSidebarItemTypes` in `src/lib/db/items.ts` returns the 7 system types in `SYSTEM_ITEM_TYPES` order with the user's item count for each, linking to `/items/[slug]` with their icons and PRO badges. `getSidebarCollections` in `src/lib/db/collections.ts` returns favorite collections (shown with a star) and the 5 most recently active non-favorite collections (shown with a dot coloured by their most-used type), reusing `getRecentCollections` with a new `excludeFavorites` option. A "View all collections" link under the list goes to `/collections`. The layout fetches this in a new server component, `SidebarNav`, passed into the client `AppSidebar` and streamed in behind a skeleton. The seed now marks React Patterns and AI Workflows as favorites. The unused mock helpers in `src/lib/collections.ts` were deleted. The dashboard stats already came from the database. The user area is still on mock data. |
