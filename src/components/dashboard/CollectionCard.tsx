@@ -2,29 +2,24 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { getDominantTypeId } from "@/lib/collections";
 import { getItemTypeStyle } from "@/lib/item-type-styles";
-import { getItemType } from "@/lib/items";
-import type { MockCollection } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import type { CollectionSummary } from "@/types/collections";
 
 interface CollectionCardProps {
-  collection: MockCollection;
+  collection: CollectionSummary;
 }
 
-function TypeCounts({ typeCounts }: { typeCounts: MockCollection["typeCounts"] }) {
-  const entries = Object.entries(typeCounts).sort(([, a], [, b]) => b - a);
-
+function TypeCounts({ typeCounts }: { typeCounts: CollectionSummary["typeCounts"] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
-      {entries.map(([typeId, count]) => {
-        const type = getItemType(typeId);
-        const { icon: Icon, textClass } = getItemTypeStyle(type?.name);
+      {typeCounts.map(({ typeName, count }) => {
+        const { icon: Icon, textClass } = getItemTypeStyle(typeName);
 
         return (
           <li
-            key={typeId}
-            aria-label={`${count} ${type?.slug ?? "items"}`}
+            key={typeName}
+            aria-label={`${count} ${typeName}${count === 1 ? "" : "s"}`}
             className="flex items-center gap-1 rounded-md bg-background/60 px-2 py-0.5 text-xs tabular-nums"
           >
             <Icon aria-hidden="true" className={cn("size-3.5", textClass)} />
@@ -37,8 +32,9 @@ function TypeCounts({ typeCounts }: { typeCounts: MockCollection["typeCounts"] }
 }
 
 export function CollectionCard({ collection }: CollectionCardProps) {
-  const dominantType = getItemType(getDominantTypeId(collection));
-  const { icon: Icon, textClass, borderClass, iconBgClass, tintClass } = getItemTypeStyle(dominantType?.name);
+  // typeCounts is sorted most-used first; empty collections get the neutral style
+  const dominantType = collection.typeCounts[0]?.typeName;
+  const { icon: Icon, textClass, borderClass, iconBgClass, tintClass } = getItemTypeStyle(dominantType);
 
   return (
     <Link href={`/collections/${collection.id}`} className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">

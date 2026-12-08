@@ -8,25 +8,29 @@ import { DashboardSection } from "@/components/dashboard/DashboardSection";
 import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { sortCollectionsByActivity } from "@/lib/collections";
+import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
+import { getCurrentUserId } from "@/lib/db/users";
 import { getPinnedItems, getRecentItems } from "@/lib/items";
-import { mockCollections, mockItems, mockStats } from "@/lib/mock-data";
+import { mockItems, mockStats } from "@/lib/mock-data";
 
 const DASHBOARD_COLLECTIONS_LIMIT = 6;
 const CARD_GRID = "grid gap-4 md:grid-cols-2";
-
-const STATS = [
-  { label: "Items", value: mockStats.items },
-  { label: "Collections", value: mockStats.collections },
-  { label: "Favorite items", value: mockStats.favoriteItems },
-  { label: "Favorite collections", value: mockStats.favoriteCollections },
-];
 
 function CardGridSkeleton({ count }: { count: number }) {
   return (
     <div className={CARD_GRID}>
       {Array.from({ length: count }, (_, index) => (
         <Skeleton key={index} className="h-52 rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
+function StatsCardsSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
+        <Skeleton key={index} className="h-19 min-w-32 rounded-xl" />
       ))}
     </div>
   );
@@ -69,24 +73,37 @@ async function RecentItems() {
   );
 }
 
-function RecentCollections() {
-  const collections = sortCollectionsByActivity(mockCollections, mockItems).slice(0, DASHBOARD_COLLECTIONS_LIMIT);
+// Collection stats come from the database; item stats are still mock data.
+async function DashboardStats() {
+  const userId = await getCurrentUserId();
+  const collectionStats = await getCollectionStats(userId);
 
   return (
-    <DashboardSection
-      title="Recent collections"
-      action={
-        <Link href="/collections" className="text-sm text-muted-foreground hover:text-foreground">
-          View all
-        </Link>
-      }
-    >
-      <div className={CARD_GRID}>
-        {collections.map((collection) => (
-          <CollectionCard key={collection.id} collection={collection} />
-        ))}
-      </div>
-    </DashboardSection>
+    <StatsCards
+      stats={[
+        { label: "Items", value: mockStats.items },
+        { label: "Collections", value: collectionStats.total },
+        { label: "Favorite items", value: mockStats.favoriteItems },
+        { label: "Favorite collections", value: collectionStats.favorites },
+      ]}
+    />
+  );
+}
+
+async function RecentCollections() {
+  const userId = await getCurrentUserId();
+  const collections = await getRecentCollections(userId, DASHBOARD_COLLECTIONS_LIMIT);
+
+  if (collections.length === 0) {
+    return <p className="text-muted-foreground">No collections yet.</p>;
+  }
+
+  return (
+    <div className={CARD_GRID}>
+      {collections.map((collection) => (
+        <CollectionCard key={collection.id} collection={collection} />
+      ))}
+    </div>
   );
 }
 
@@ -98,14 +115,27 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">Everything you&apos;ve stashed, in one place.</p>
         </div>
-        <StatsCards stats={STATS} />
+        <Suspense fallback={<StatsCardsSkeleton />}>
+          <DashboardStats />
+        </Suspense>
       </div>
 
       <Suspense fallback={<CardGridSkeleton count={2} />}>
         <PinnedItems />
       </Suspense>
 
-      <RecentCollections />
+      <DashboardSection
+        title="Recent collections"
+        action={
+          <Link href="/collections" className="text-sm text-muted-foreground hover:text-foreground">
+            View all
+          </Link>
+        }
+      >
+        <Suspense fallback={<CardGridSkeleton count={DASHBOARD_COLLECTIONS_LIMIT} />}>
+          <RecentCollections />
+        </Suspense>
+      </DashboardSection>
 
       <Suspense fallback={<CardGridSkeleton count={4} />}>
         <RecentItems />
