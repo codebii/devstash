@@ -1,25 +1,18 @@
 # Current Feature
 
-**Stats & Sidebar**: load the dashboard stats from the database instead of `src/lib/mock-data.ts`, and show the system item types and the user's real collections in the sidebar.
+<!-- Feature name and short description -->
 
 ## Status
 
-Completed
+<!-- Not Started | In Progress | Completed -->
 
 ## Goals
 
-- Display the stats from database data, keeping the current design and layout
-- Display the item types in the sidebar with their icons, linking to `/items/[typename]`
-- Add a "View all collections" link under the sidebar's collections list that goes to `/collections`
-- Keep the star icons for favorite collections; for recent collections, show a coloured circle based on the collection's most-used item type
-- Add the database functions to `src/lib/db/items.ts`, using `src/lib/db/collections.ts` as a reference
+<!-- Goals and requirements -->
 
 ## Notes
 
-- Spec: `context/stats-sidebar-spec.md`
-- `src/lib/db/items.ts` already exists from v0.8 (`getPinnedItems`, `getRecentItems`, `getItemStats`), so the new functions go into that file.
-- The stats cards already load from the database (v0.7 / v0.8). Check that no stats still come from mock data.
-- The sidebar and user area are still on mock data.
+<!-- Any extra notes -->
 
 ## History
 
