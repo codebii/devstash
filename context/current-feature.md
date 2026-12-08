@@ -1,31 +1,18 @@
 # Current Feature
 
-**Dashboard Collections.** Replace the mock collection data in the dashboard's main area with real data from the Neon database through Prisma. The "Recent collections" section keeps showing 6 cards and keeps its current look.
+<!-- Feature name and short description -->
 
 ## Status
 
-Completed
+<!-- Not Started | In Progress | Completed -->
 
 ## Goals
 
-- Create `src/lib/db/collections.ts` with the data-fetching functions
-- Fetch collections directly in the dashboard's server component, not from `src/lib/mock-data.ts`
-- Derive each collection card's border colour from the item type it holds most of
-- Show small icons of every item type in the collection
-- Keep the current design (see `context/design-screenshots/` if needed)
-- Update the collection stats in the dashboard header (Collections, Favorite collections) to use database counts
+<!-- Goals and requirements -->
 
 ## Notes
 
-- Spec: `context/dashboard-collections-spec.md`
-- **Out of scope:** don't switch the items to the database yet. Pinned items, recent items and the item stats stay on mock data for now, and so does the sidebar.
-- **No auth yet:** there's no signed-in user, so fetch the demo user's data (`demo@devstash.io`, from the seed) until auth exists. Keep the `userId` filter on every query so it's ready for real users.
-- `src/lib/db.ts` (the Prisma client) already exists. A `src/lib/db/` folder can sit beside it; `@/lib/db` still resolves to `db.ts`.
-- `CollectionCard` currently takes a `MockCollection` and looks up types by mock IDs (`getItemType`). It needs a type that matches the database data. Type styles come from `getItemTypeStyle(name)`, so map by type name.
-- "Most-used type" means the item type with the most items in the collection. Seeded collections have no `defaultTypeId`, so an empty collection falls back to the neutral style.
-- "Recent" collections are ordered by their most recently updated item, as with the mock data. Use the collection's own `updatedAt` when it has no items.
-- Fetch counts per type in one query per page, not one per card (avoid N+1).
-- No schema change is needed, so no migration.
+<!-- Any extra notes -->
 
 ## History
 
