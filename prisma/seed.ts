@@ -64,8 +64,10 @@ async function seedCollections(userId: string, typeIds: TypeIds) {
       await tx.item.deleteMany({ where: { userId } });
       await tx.collection.deleteMany({ where: { userId } });
 
-      for (const { name, description, items } of SEED_COLLECTIONS) {
-        const collection = await tx.collection.create({ data: { name, description, userId } });
+      for (const { name, description, isFavorite = false, items } of SEED_COLLECTIONS) {
+        const collection = await tx.collection.create({
+          data: { name, description, isFavorite, userId },
+        });
 
         for (const { type, ...item } of items) {
           await tx.item.create({

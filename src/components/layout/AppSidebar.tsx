@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { Clock, Layers, LayoutGrid, Star, X } from "lucide-react";
 
-import { SidebarCollectionsNav } from "@/components/layout/SidebarCollectionsNav";
-import { SidebarTypesNav } from "@/components/layout/SidebarTypesNav";
 import { SidebarUser } from "@/components/layout/SidebarUser";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +25,12 @@ const MAIN_NAV = [
   { label: "Recently used", href: "/recent", icon: Clock },
 ] as const;
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  // Item type and collection navigation, rendered on the server
+  children: ReactNode;
+}
+
+export function AppSidebar({ children }: AppSidebarProps) {
   const pathname = usePathname();
   const { toggleSidebar, setOpenMobile } = useSidebar();
   const closeMobile = () => setOpenMobile(false);
@@ -62,8 +66,7 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
-        <SidebarTypesNav pathname={pathname} onNavigate={closeMobile} />
-        <SidebarCollectionsNav pathname={pathname} onNavigate={closeMobile} />
+        {children}
       </SidebarContent>
 
       <SidebarFooter className="border-t p-3">

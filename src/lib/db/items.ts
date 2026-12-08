@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import type { ItemStats, ItemSummary } from "@/types/items";
+import { SYSTEM_ITEM_TYPES } from "@/lib/item-types";
+import type { ItemStats, ItemSummary, SidebarItemType } from "@/types/items";
 
 const ITEM_SUMMARY_SELECT = {
   id: true,
@@ -50,6 +51,20 @@ export async function getRecentItems(userId: string, limit: number): Promise<Ite
   });
 
   return rows.map(toItemSummary);
+}
+
+// The system item types in SYSTEM_ITEM_TYPES order, each with the user's item count.
+export async function getSidebarItemTypes(userId: string): Promise<SidebarItemType[]> {
+  const rows = await prisma.itemType.findMany({
+    where: { isSystem: true },
+    select: { id: true, name: true, _count: { select: { items: { where: { userId } } } } },
+  });
+  const rowsByName = new Map(rows.map((row) => [row.name, row]));
+
+  return SYSTEM_ITEM_TYPES.flatMap(({ name, slug, pro }) => {
+    const row = rowsByName.get(name);
+    return row ? [{ id: row.id, name, slug, pro, itemCount: row._count.items }] : [];
+  });
 }
 
 export async function getItemStats(userId: string): Promise<ItemStats> {

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,25 +11,28 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { getItemTypeStyle } from "@/lib/item-type-styles";
-import { mockItemTypes } from "@/lib/mock-data";
+import type { SidebarItemType } from "@/types/items";
 
 interface SidebarTypesNavProps {
-  pathname: string;
-  onNavigate: () => void;
+  types: SidebarItemType[];
 }
 
 function toLabel(slug: string): string {
   return slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 
-export function SidebarTypesNav({ pathname, onNavigate }: SidebarTypesNavProps) {
+export function SidebarTypesNav({ types }: SidebarTypesNavProps) {
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Types</SidebarGroupLabel>
       <SidebarMenu>
-        {mockItemTypes.map((type) => {
+        {types.map((type) => {
           const href = `/items/${type.slug}`;
           const { icon: Icon, textClass } = getItemTypeStyle(type.name);
 
@@ -34,7 +40,7 @@ export function SidebarTypesNav({ pathname, onNavigate }: SidebarTypesNavProps) 
             <SidebarMenuItem key={type.id}>
               <SidebarMenuButton
                 isActive={pathname === href}
-                render={<Link href={href} onClick={onNavigate} />}
+                render={<Link href={href} onClick={() => setOpenMobile(false)} />}
               >
                 <Icon className={textClass} />
                 <span>{toLabel(type.slug)}</span>

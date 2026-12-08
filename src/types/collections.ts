@@ -17,3 +17,10 @@ export interface CollectionStats {
   total: number;
   favorites: number;
 }
+
+export interface SidebarCollection {
+  id: string;
+  name: string;
+  // The collection's most-used item type; null when empty
+  typeName: string | null;
+}

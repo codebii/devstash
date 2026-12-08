@@ -19,3 +19,11 @@ export interface ItemStats {
   total: number;
   favorites: number;
 }
+
+export interface SidebarItemType {
+  id: string;
+  name: string;
+  slug: string;
+  pro: boolean;
+  itemCount: number;
+}

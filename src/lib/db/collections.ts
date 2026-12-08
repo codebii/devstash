@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/db";
-import type { CollectionStats, CollectionSummary, CollectionTypeCount } from "@/types/collections";
+import { Prisma } from "@/generated/prisma/client";
+import type {
+  CollectionStats,
+  CollectionSummary,
+  CollectionTypeCount,
+  SidebarCollection,
+} from "@/types/collections";
 
 interface CollectionRow {
   id: string;
@@ -17,13 +23,13 @@ interface TypeCountRow {
 
 // Raw SQL because Prisma can't order by an aggregate of a relation.
 // A collection's activity is its latest item update, or its own update when empty.
-function findRecentCollectionRows(userId: string, limit: number) {
+function findRecentCollectionRows(userId: string, limit: number, excludeFavorites = false) {
   return prisma.$queryRaw<CollectionRow[]>`
     SELECT c.id, c.name, c.description, c."isFavorite", COUNT(i.id)::int AS "itemCount"
     FROM "Collection" c
     LEFT JOIN "ItemCollection" ic ON ic."collectionId" = c.id
     LEFT JOIN "Item" i ON i.id = ic."itemId"
-    WHERE c."userId" = ${userId}
+    WHERE c."userId" = ${userId} ${excludeFavorites ? Prisma.sql`AND NOT c."isFavorite"` : Prisma.empty}
     GROUP BY c.id
     ORDER BY GREATEST(c."updatedAt", MAX(i."updatedAt")) DESC, c.name
     LIMIT ${limit}`;
@@ -42,8 +48,12 @@ function findTypeCountRows(userId: string, collectionIds: string[]) {
 }
 
 // The user's most recently active collections, with item counts per type (most-used first).
-export async function getRecentCollections(userId: string, limit: number): Promise<CollectionSummary[]> {
-  const rows = await findRecentCollectionRows(userId, limit);
+export async function getRecentCollections(
+  userId: string,
+  limit: number,
+  { excludeFavorites = false } = {},
+): Promise<CollectionSummary[]> {
+  const rows = await findRecentCollectionRows(userId, limit, excludeFavorites);
   if (rows.length === 0) return [];
 
   const typeCountRows = await findTypeCountRows(userId, rows.map((row) => row.id));
@@ -53,6 +63,30 @@ export async function getRecentCollections(userId: string, limit: number): Promi
   }
 
   return rows.map((row) => ({ ...row, typeCounts: typeCounts.get(row.id) ?? [] }));
+}
+
+function toSidebarCollection({ id, name, typeCounts }: CollectionSummary): SidebarCollection {
+  return { id, name, typeName: typeCounts[0]?.typeName ?? null };
+}
+
+// Favorite collections, plus the most recently active non-favorite collections.
+export async function getSidebarCollections(
+  userId: string,
+  recentLimit: number,
+): Promise<{ favorites: SidebarCollection[]; recent: SidebarCollection[] }> {
+  const [favorites, recent] = await Promise.all([
+    prisma.collection.findMany({
+      where: { userId, isFavorite: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    getRecentCollections(userId, recentLimit, { excludeFavorites: true }),
+  ]);
+
+  return {
+    favorites: favorites.map((collection) => ({ ...collection, typeName: null })),
+    recent: recent.map(toSidebarCollection),
+  };
 }
 
 export async function getCollectionStats(userId: string): Promise<CollectionStats> {

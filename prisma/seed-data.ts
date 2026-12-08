@@ -14,6 +14,7 @@ export interface SeedItem {
 export interface SeedCollection {
   name: string;
   description: string;
+  isFavorite?: boolean;
   items: SeedItem[];
 }
 
@@ -27,6 +28,7 @@ export const DEMO_USER = {
 const reactPatterns: SeedCollection = {
   name: "React Patterns",
   description: "Reusable React patterns and hooks",
+  isFavorite: true,
   items: [
     {
       title: "useDebounce and useLocalStorage hooks",
@@ -134,6 +136,7 @@ export function groupBy<T, K extends PropertyKey>(items: T[], getKey: (item: T) 
 const aiWorkflows: SeedCollection = {
   name: "AI Workflows",
   description: "AI prompts and workflow automations",
+  isFavorite: true,
   items: [
     {
       title: "Code review",
