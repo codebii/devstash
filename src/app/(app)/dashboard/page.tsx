@@ -9,11 +9,11 @@ import { ItemCard } from "@/components/dashboard/ItemCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCollectionStats, getRecentCollections } from "@/lib/db/collections";
+import { getItemStats, getPinnedItems, getRecentItems } from "@/lib/db/items";
 import { getCurrentUserId } from "@/lib/db/users";
-import { getPinnedItems, getRecentItems } from "@/lib/items";
-import { mockItems, mockStats } from "@/lib/mock-data";
 
 const DASHBOARD_COLLECTIONS_LIMIT = 6;
+const DASHBOARD_RECENT_ITEMS_LIMIT = 10;
 const CARD_GRID = "grid gap-4 md:grid-cols-2";
 
 function CardGridSkeleton({ count }: { count: number }) {
@@ -43,8 +43,8 @@ async function getRequestTime(): Promise<number> {
 }
 
 async function PinnedItems() {
-  const now = await getRequestTime();
-  const items = getPinnedItems(mockItems);
+  const userId = await getCurrentUserId();
+  const [now, items] = await Promise.all([getRequestTime(), getPinnedItems(userId)]);
 
   if (items.length === 0) return null;
 
@@ -60,30 +60,40 @@ async function PinnedItems() {
 }
 
 async function RecentItems() {
-  const now = await getRequestTime();
+  const userId = await getCurrentUserId();
+  const [now, items] = await Promise.all([
+    getRequestTime(),
+    getRecentItems(userId, DASHBOARD_RECENT_ITEMS_LIMIT),
+  ]);
 
   return (
     <DashboardSection title="Recent items" icon={Clock}>
-      <div className={CARD_GRID}>
-        {getRecentItems(mockItems).map((item) => (
-          <ItemCard key={item.id} item={item} now={now} />
-        ))}
-      </div>
+      {items.length === 0 ? (
+        <p className="text-muted-foreground">No items yet.</p>
+      ) : (
+        <div className={CARD_GRID}>
+          {items.map((item) => (
+            <ItemCard key={item.id} item={item} now={now} />
+          ))}
+        </div>
+      )}
     </DashboardSection>
   );
 }
 
-// Collection stats come from the database; item stats are still mock data.
 async function DashboardStats() {
   const userId = await getCurrentUserId();
-  const collectionStats = await getCollectionStats(userId);
+  const [itemStats, collectionStats] = await Promise.all([
+    getItemStats(userId),
+    getCollectionStats(userId),
+  ]);
 
   return (
     <StatsCards
       stats={[
-        { label: "Items", value: mockStats.items },
+        { label: "Items", value: itemStats.total },
         { label: "Collections", value: collectionStats.total },
-        { label: "Favorite items", value: mockStats.favoriteItems },
+        { label: "Favorite items", value: itemStats.favorites },
         { label: "Favorite collections", value: collectionStats.favorites },
       ]}
     />

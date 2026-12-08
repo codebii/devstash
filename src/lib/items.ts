@@ -1,30 +1,10 @@
-import { mockItemTypes, type MockItem, type MockItemType } from "@/lib/mock-data";
-
-const RECENT_ITEMS_LIMIT = 10;
-
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 
-export function getItemType(typeId: string): MockItemType | undefined {
-  return mockItemTypes.find((type) => type.id === typeId);
-}
-
 export function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function byUpdatedDesc(a: MockItem, b: MockItem): number {
-  return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
-}
-
-export function getPinnedItems(items: MockItem[]): MockItem[] {
-  return items.filter((item) => item.isPinned).sort(byUpdatedDesc);
-}
-
-export function getRecentItems(items: MockItem[], limit = RECENT_ITEMS_LIMIT): MockItem[] {
-  return [...items].sort(byUpdatedDesc).slice(0, limit);
 }
 
 function plural(count: number, unit: string): string {

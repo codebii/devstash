@@ -3,20 +3,20 @@ import { Globe, Paperclip, Pin, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getItemTypeStyle } from "@/lib/item-type-styles";
-import { capitalize, formatFileSize, formatRelativeTime, getHostname, getItemType } from "@/lib/items";
-import type { MockItem } from "@/lib/mock-data";
+import { capitalize, formatFileSize, formatRelativeTime, getHostname } from "@/lib/items";
 import { cn } from "@/lib/utils";
+import type { ItemSummary } from "@/types/items";
 
 const CODE_PREVIEW_LINES = 3;
 const CODE_TYPES = new Set(["snippet", "command"]);
 
 interface ItemCardProps {
-  item: MockItem;
+  item: ItemSummary;
   now: number;
 }
 
-function ItemPreview({ item, typeName }: { item: MockItem; typeName: string | undefined }) {
-  if (item.content && typeName && CODE_TYPES.has(typeName)) {
+function ItemPreview({ item }: { item: ItemSummary }) {
+  if (item.content && CODE_TYPES.has(item.typeName)) {
     const preview = item.content.split("\n").slice(0, CODE_PREVIEW_LINES).join("\n").trimEnd();
     return (
       <pre className="overflow-hidden rounded-lg bg-muted px-4 py-3 font-mono text-xs leading-relaxed text-muted-foreground">
@@ -48,9 +48,8 @@ function ItemPreview({ item, typeName }: { item: MockItem; typeName: string | un
 }
 
 export function ItemCard({ item, now }: ItemCardProps) {
-  const type = getItemType(item.itemTypeId);
-  const { icon: Icon, textClass, borderClass, iconBgClass } = getItemTypeStyle(type?.name);
-  const subtitle = [type && capitalize(type.name), item.language].filter(Boolean).join(" · ");
+  const { icon: Icon, textClass, borderClass, iconBgClass } = getItemTypeStyle(item.typeName);
+  const subtitle = [capitalize(item.typeName), item.language].filter(Boolean).join(" · ");
 
   return (
     <Card className={cn("gap-4 border px-5 ring-0 [--card-spacing:--spacing(5)]", borderClass)}>
@@ -70,7 +69,7 @@ export function ItemCard({ item, now }: ItemCardProps) {
 
       {item.description && <p className="text-muted-foreground">{item.description}</p>}
 
-      <ItemPreview item={item} typeName={type?.name} />
+      <ItemPreview item={item} />
 
       <div className="mt-auto flex items-center justify-between gap-3">
         <ul className="flex min-w-0 flex-wrap gap-1.5">
