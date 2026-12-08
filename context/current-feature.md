@@ -1,18 +1,31 @@
 # Current Feature
 
-<!-- Feature name and short description -->
+**Database Setup: Neon Postgres + Prisma 7.** Set up Prisma ORM with a Neon serverless PostgreSQL database and create the initial schema.
 
 ## Status
 
-<!-- Not Started | In Progress | Completed -->
+In Progress
 
 ## Goals
 
-<!-- Goals and requirements -->
+- Use Neon PostgreSQL (serverless)
+- Install and configure **Prisma 7** (new `prisma-client` generator with an `output` path, connection URL in `prisma.config.ts`, Neon driver adapter in app code)
+- Create the initial schema from the data models in `context/project-overview.md` (it will evolve):
+  - `User`, `ItemType`, `Item`, `Collection`, `ItemCollection`, `Tag`, plus the `ContentType` enum
+  - NextAuth models: `Account`, `Session`, `VerificationToken`
+- Add appropriate indexes and cascade deletes
+- Add the Prisma client singleton in `src/lib/db.ts` (pooled `DATABASE_URL` for the app; unpooled `DATABASE_URL_UNPOOLED` for the CLI and migrations)
+- Create the initial migration with `prisma migrate dev`
+- Keep the generated client out of git (`src/generated/`)
 
 ## Notes
 
-<!-- Any extra notes -->
+- Spec: `context/features/database-spec.md`
+- `DATABASE_URL` points at the Neon **development** branch; there is a separate production branch.
+- **Always create migrations. Never use `prisma db push`** unless told to.
+- Prisma 7 has breaking changes. Read the upgrade guide before starting: https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7
+- Setup guide: https://www.prisma.io/docs/getting-started/prisma-orm/quickstart/prisma-postgres
+- References: `context/project-overview.md` (data models, schema draft) and `context/coding-standards.md` (database standards).
 
 ## History
 
