@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:test": "tsx scripts/test-dbs.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
