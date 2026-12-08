@@ -1,25 +1,18 @@
 # Current Feature
 
-**Dashboard Items** — Replace the mock item data in the dashboard main area (pinned and recent items) with real data from the Neon database via Prisma, keeping the existing design.
+<!-- Feature name and short description -->
 
 ## Status
 
-Completed
+<!-- Not Started | In Progress | Completed -->
 
 ## Goals
 
-- Create `src/lib/db/items.ts` with the item data fetching functions
-- Fetch items directly in server components (no mock data from `src/lib/mock-data.ts`)
-- Load both pinned items and recent items from the database
-- Hide the pinned section entirely when there are no pinned items
-- Derive each item card's icon and border colour from its item type
-- Show the item type, tags and everything else the cards display now
-- Update the item stats in the dashboard header to use real data
+<!-- Goals and requirements -->
 
 ## Notes
 
-- Layout and design already exist; this is a data swap, not a redesign. See `context/design-screenshots/` if needed.
-- Spec: `context/dashboard-items-spec.md`.
+<!-- Any extra notes -->
 
 ## History
 
